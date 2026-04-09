@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spotify Clone — Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    <script src="https://kit.fontawesome.com/b55459238b.js" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --green:      #1DB954;
+            --green-hover:#1ed760;
+            --black:      #0a0a0a;
+            --surface:    #181818;
+            --card:       #242424;
+            --border:     #333;
+            --text:       #FFFFFF;
+            --muted:      #A7A7A7;
+            --danger:     #e5534b;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+
+        body {
+            min-height: 100vh;
+            background: var(--black);
+            font-family: 'DM Sans', sans-serif;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated glow blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(100px);
+            opacity: 0.12;
+            pointer-events: none;
+            animation: drift 10s ease-in-out infinite;
+        }
+        .blob-1 { width:600px;height:600px;background:#1DB954;top:-200px;left:-200px;animation-delay:0s; }
+        .blob-2 { width:500px;height:500px;background:#5038c0;bottom:-150px;right:-150px;animation-delay:4s; }
+        .blob-3 { width:350px;height:350px;background:#1DB954;top:55%;left:55%;animation-delay:7s; }
+        @keyframes drift {
+            0%,100% { transform: translate(0,0) scale(1); }
+            50%      { transform: translate(20px,-25px) scale(1.06); }
+        }
+
+        /* Card */
+        .card {
+            position: relative; z-index: 2;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 48px 44px 40px;
+            width: 100%; max-width: 430px;
+            box-shadow: 0 32px 100px rgba(0,0,0,0.7);
+            animation: rise .5s cubic-bezier(.16,1,.3,1);
+        }
+        @keyframes rise {
+            from { opacity:0; transform:translateY(28px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+
+        /* Logo */
+        .logo {
+            text-align: center; margin-bottom: 32px;
+        }
+        .logo i { font-size: 2.8rem; color: var(--green); }
+        .logo h1 {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900; font-size: 1.5rem;
+            letter-spacing: -0.5px; color: var(--text);
+            margin-top: 6px;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex; background: var(--surface);
+            border-radius: 10px; padding: 4px; margin-bottom: 28px;
+        }
+        .tab {
+            flex: 1; border: none; background: transparent;
+            color: var(--muted); padding: 10px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 700; font-size: 0.82rem;
+            letter-spacing: .8px; cursor: pointer;
+            border-radius: 8px; transition: all .2s;
+        }
+        .tab.active { background: var(--card); color: var(--text); box-shadow: 0 2px 10px rgba(0,0,0,.5); }
+
+        /* Panels */
+        .panel { display: none; }
+        .panel.active { display: block; }
+
+        /* Alerts */
+        .alert {
+            display: none; align-items: center; gap: 9px;
+            padding: 11px 14px; border-radius: 9px;
+            font-size: 0.83rem; margin-bottom: 16px;
+        }
+        .alert.show { display: flex; }
+        .alert-err  { background:rgba(229,83,75,.13); color:var(--danger); border:1px solid rgba(229,83,75,.3); }
+        .alert-ok   { background:rgba(29,185,84,.13); color:var(--green);  border:1px solid rgba(29,185,84,.3); }
+
+        /* Form */
+        .field { margin-bottom: 16px; }
+        .field label {
+            display: block; font-size: 0.73rem; font-weight: 500;
+            color: var(--muted); margin-bottom: 7px;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .field input {
+            width: 100%; padding: 13px 15px;
+            background: var(--surface); border: 1.5px solid var(--border);
+            border-radius: 9px; color: var(--text);
+            font-size: 0.93rem; font-family: 'DM Sans', sans-serif;
+            outline: none; transition: border-color .2s, box-shadow .2s;
+        }
+        .field input:focus {
+            border-color: var(--green);
+            box-shadow: 0 0 0 3px rgba(29,185,84,.15);
+        }
+        .field input::placeholder { color: #444; }
+
+        /* Password strength */
+        .str-bar { height: 3px; background: var(--border); border-radius: 2px; margin-top: 7px; overflow: hidden; }
+        .str-fill { height: 100%; border-radius: 2px; width: 0; transition: width .3s, background .3s; }
+
+        /* Submit button */
+        .btn {
+            width: 100%; padding: 14px;
+            background: var(--green); color: #000;
+            border: none; border-radius: 50px;
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 800; font-size: 0.88rem;
+            letter-spacing: 1.2px; cursor: pointer; margin-top: 6px;
+            transition: background .2s, transform .1s;
+        }
+        .btn:hover   { background: var(--green-hover); }
+        .btn:active  { transform: scale(.98); }
+        .btn:disabled { background: #3a3a3a; color: #666; cursor: not-allowed; }
+
+        .spin {
+            display: inline-block; width:14px; height:14px;
+            border: 2px solid rgba(0,0,0,.25); border-top-color: #000;
+            border-radius: 50%; animation: spin .6s linear infinite;
+            vertical-align: middle; margin-right: 7px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .foot {
+            text-align: center; margin-top: 22px;
+            font-size: 0.8rem; color: var(--muted);
+        }
+        .foot a { color: var(--green); text-decoration: none; font-weight: 600; }
+        .foot a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+<div class="blob blob-3"></div>
+
+<div class="card">
+    <div class="logo">
+        <i class="fa-brands fa-spotify"></i>
+        <h1>Spotify Clone</h1>
+    </div>
+
+    <div class="tabs">
+        <button class="tab active" onclick="switchTab('login')">Log In</button>
+        <button class="tab"        onclick="switchTab('register')">Sign Up</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="panel active" id="p-login">
+        <div class="alert alert-err" id="login-err"><i class="fa-solid fa-circle-exclamation"></i><span></span></div>
+        <div class="alert alert-ok"  id="login-ok" ><i class="fa-solid fa-circle-check"></i><span>Login successful! Redirecting…</span></div>
+        <div class="field">
+            <label>Email</label>
+            <input type="email" id="l-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" id="l-pass" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="btn" id="l-btn" onclick="doLogin()">LOG IN</button>
+        <p class="foot">No account? <a href="#" onclick="switchTab('register')">Sign up free</a></p>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="panel" id="p-register">
+        <div class="alert alert-err" id="reg-err"><i class="fa-solid fa-circle-exclamation"></i><span></span></div>
+        <div class="field">
+            <label>Username</label>
+            <input type="text" id="r-user" placeholder="cooluser123" autocomplete="username">
+        </div>
+        <div class="field">
+            <label>Email</label>
+            <input type="email" id="r-email" placeholder="you@example.com" autocomplete="email">
+        </div>
+        <div class="field">
+            <label>Password</label>
+            <input type="password" id="r-pass" placeholder="Min. 6 characters"
+                   autocomplete="new-password" oninput="strength(this.value)">
+            <div class="str-bar"><div class="str-fill" id="str-fill"></div></div>
+        </div>
+        <button class="btn" id="r-btn" onclick="doRegister()">CREATE ACCOUNT</button>
+        <p class="foot">Have an account? <a href="#" onclick="switchTab('login')">Log in</a></p>
+    </div>
+</div>
+
+<script>
+function switchTab(t) {
+    document.querySelectorAll('.tab').forEach((b,i)=>
+        b.classList.toggle('active',(i===0&&t==='login')||(i===1&&t==='register')));
+    document.getElementById('p-login')   .classList.toggle('active', t==='login');
+    document.getElementById('p-register').classList.toggle('active', t==='register');
+}
+
+function strength(v){
+    let s=0;
+    if(v.length>=6) s++;
+    if(v.length>=10) s++;
+    if(/[A-Z]/.test(v)) s++;
+    if(/[0-9]/.test(v)) s++;
+    if(/[^A-Za-z0-9]/.test(v)) s++;
+    const f=document.getElementById('str-fill');
+    f.style.width=(s/5*100)+'%';
+    f.style.background=s<=1?'#e5534b':s<=3?'#f0a500':'#1DB954';
+}
+
+function showErr(id,msg){
+    const el=document.getElementById(id);
+    el.querySelector('span').textContent=msg;
+    el.classList.add('show');
+}
+function hideAll(...ids){ ids.forEach(id=>document.getElementById(id).classList.remove('show')); }
+
+async function doLogin(){
+    hideAll('login-err','login-ok');
+    const email=document.getElementById('l-email').value.trim();
+    const pass =document.getElementById('l-pass').value;
+    const btn  =document.getElementById('l-btn');
+    if(!email||!pass){showErr('login-err','Please fill in all fields.');return;}
+    btn.disabled=true;
+    btn.innerHTML='<span class="spin"></span>LOGGING IN…';
+    try{
+        const fd=new FormData();
+        fd.append('email',email); fd.append('password',pass);
+        const r=await fetch('login.php',{method:'POST',body:fd});
+        const d=await r.json();
+        if(d.success){
+            document.getElementById('login-ok').classList.add('show');
+            setTimeout(()=>location.href='index.html',1200);
+        } else {
+            showErr('login-err',d.message);
+            btn.disabled=false; btn.innerHTML='LOG IN';
+        }
+    }catch(e){
+        showErr('login-err','Server error — is XAMPP running?');
+        btn.disabled=false; btn.innerHTML='LOG IN';
+    }
+}
+
+async function doRegister(){
+    hideAll('reg-err');
+    const user=document.getElementById('r-user').value.trim();
+    const email=document.getElementById('r-email').value.trim();
+    const pass =document.getElementById('r-pass').value;
+    const btn  =document.getElementById('r-btn');
+    if(!user||!email||!pass){showErr('reg-err','All fields are required.');return;}
+    if(pass.length<6){showErr('reg-err','Password must be 6+ characters.');return;}
+    btn.disabled=true;
+    btn.innerHTML='<span class="spin"></span>CREATING…';
+    try{
+        const fd=new FormData();
+        fd.append('username',user); fd.append('email',email); fd.append('password',pass);
+        const r=await fetch('register.php',{method:'POST',body:fd});
+        const d=await r.json();
+        if(d.success){
+            switchTab('login');
+            const ok=document.getElementById('login-ok');
+            ok.querySelector('span').textContent='Account created! Redirecting…';
+            ok.classList.add('show');
+            setTimeout(()=>location.href='index.html',1400);
+        } else {
+            showErr('reg-err',d.message);
+            btn.disabled=false; btn.innerHTML='CREATE ACCOUNT';
+        }
+    }catch(e){
+        showErr('reg-err','Server error — is XAMPP running?');
+        btn.disabled=false; btn.innerHTML='CREATE ACCOUNT';
+    }
+}
+
+document.addEventListener('keydown',e=>{
+    if(e.key!=='Enter') return;
+    document.getElementById('p-login').classList.contains('active')?doLogin():doRegister();
+});
+</script>
+</body>
+</html>
