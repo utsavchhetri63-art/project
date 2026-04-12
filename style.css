@@ -1,6 +1,14 @@
 /* ================================================================
    SPOTIFY CLONE — COMPLETE STYLESHEET
    ================================================================ */
+nav ul{
+    display: flex;
+    align-items: center;
+    list-style-type:none;
+    height: 65px;
+    background-color: black;
+    color: white;
+}
 
 :root {
     --green:      #1DB954;
